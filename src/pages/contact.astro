@@ -1,0 +1,107 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Contact" description="Get in touch with Re-Up — headquartered in Miami Beach, Florida.">
+
+  <!-- Hero -->
+  <section class="hero-gradient py-20 lg:py-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <p class="text-cyan font-semibold text-sm uppercase tracking-widest mb-4">Contact Us</p>
+        <h1 class="text-4xl lg:text-5xl font-bold text-white leading-tight mb-6">
+          Let's <span class="gradient-text">Connect</span>
+        </h1>
+        <p class="text-lg text-white/70 leading-relaxed">
+          Whether you have a site opportunity, partnership idea, or just want to learn more about Re-Up, we'd love to hear from you.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Content -->
+  <section class="py-20 lg:py-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-16">
+
+        <!-- Contact Info -->
+        <div>
+          <h2 class="text-3xl font-bold text-navy mb-8">Get in Touch</h2>
+
+          <div class="space-y-8">
+            <div class="flex gap-4">
+              <div class="w-12 h-12 bg-navy/5 rounded-xl flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+              </div>
+              <div>
+                <h3 class="font-semibold text-navy mb-1">Headquarters</h3>
+                <p class="text-gray-600">Miami Beach, Florida<br />United States</p>
+              </div>
+            </div>
+
+            <div class="flex gap-4">
+              <div class="w-12 h-12 bg-navy/5 rounded-xl flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+              </div>
+              <div>
+                <h3 class="font-semibold text-navy mb-1">Email</h3>
+                <a href="mailto:info@reupfuel.com" class="text-cyan hover:underline">info@reupfuel.com</a>
+              </div>
+            </div>
+
+            <div class="flex gap-4">
+              <div class="w-12 h-12 bg-navy/5 rounded-xl flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+              </div>
+              <div>
+                <h3 class="font-semibold text-navy mb-1">New Development</h3>
+                <p class="text-gray-600 mb-1">Have a site opportunity?</p>
+                <a href="/development" class="text-cyan hover:underline text-sm font-medium">Submit a Site →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div>
+          <form class="bg-off-white rounded-2xl p-8 space-y-6" action="https://formsubmit.co/info@reupfuel.com" method="POST">
+            <input type="hidden" name="_subject" value="Contact Form — ReUpFuel.com" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="text" name="_honey" style="display:none" />
+
+            <div>
+              <label for="contact-name" class="block text-sm font-medium text-gray-700 mb-1.5">Name *</label>
+              <input type="text" id="contact-name" name="name" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-cyan focus:border-transparent outline-none transition" />
+            </div>
+
+            <div>
+              <label for="contact-email" class="block text-sm font-medium text-gray-700 mb-1.5">Email *</label>
+              <input type="email" id="contact-email" name="email" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-cyan focus:border-transparent outline-none transition" />
+            </div>
+
+            <div>
+              <label for="contact-subject" class="block text-sm font-medium text-gray-700 mb-1.5">Subject</label>
+              <select id="contact-subject" name="subject" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-cyan focus:border-transparent outline-none transition bg-white">
+                <option value="general">General Inquiry</option>
+                <option value="development">New Development Opportunity</option>
+                <option value="partnership">Partnership</option>
+                <option value="press">Press / Media</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="contact-message" class="block text-sm font-medium text-gray-700 mb-1.5">Message *</label>
+              <textarea id="contact-message" name="message" rows="5" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-cyan focus:border-transparent outline-none transition resize-y"></textarea>
+            </div>
+
+            <button type="submit" class="w-full px-8 py-3.5 bg-gradient-to-r from-cyan to-magenta text-white font-semibold rounded-full hover:opacity-90 transition-opacity">
+              Send Message
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</Layout>

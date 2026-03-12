@@ -1,0 +1,51 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-navy text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
+      <!-- Brand -->
+      <div class="md:col-span-1">
+        <img src="/images/re-up-logo-white.svg" alt="Re-Up" class="h-8 mb-4" />
+        <p class="text-white/60 text-sm leading-relaxed">
+          Elevating the way people re-fuel, re-charge, re-fill, re-up.
+        </p>
+      </div>
+
+      <!-- Navigation -->
+      <div>
+        <h4 class="text-sm font-semibold uppercase tracking-wider mb-4">Company</h4>
+        <ul class="space-y-2 text-sm text-white/60">
+          <li><a href="/about" class="hover:text-cyan transition-colors">About</a></li>
+          <li><a href="/locations" class="hover:text-cyan transition-colors">Locations</a></li>
+          <li><a href="/press" class="hover:text-cyan transition-colors">Press</a></li>
+          <li><a href="/contact" class="hover:text-cyan transition-colors">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Development -->
+      <div>
+        <h4 class="text-sm font-semibold uppercase tracking-wider mb-4">Development</h4>
+        <ul class="space-y-2 text-sm text-white/60">
+          <li><a href="/development" class="hover:text-cyan transition-colors">New Store Development</a></li>
+          <li><a href="/development#inquiry" class="hover:text-cyan transition-colors">Submit a Site</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <h4 class="text-sm font-semibold uppercase tracking-wider mb-4">Get in Touch</h4>
+        <ul class="space-y-2 text-sm text-white/60">
+          <li>Miami Beach, Florida</li>
+          <li><a href="mailto:info@reupfuel.com" class="hover:text-cyan transition-colors">info@reupfuel.com</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-white/10 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <p class="text-xs text-white/40">&copy; {year} Re-Up LLC. All rights reserved.</p>
+      <p class="text-xs text-white/40">A STAX Real Estate portfolio company.</p>
+    </div>
+  </div>
+</footer>
