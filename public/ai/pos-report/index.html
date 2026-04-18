@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS Report Digitizer — Re-Up Fuel</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #080028;
+      color: #FFFFFF;
+      min-height: 100vh;
+      position: relative;
+    }
+    /* Subtle grid pattern overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(#1e0b6e22 1px, transparent 1px),
+        linear-gradient(90deg, #1e0b6e22 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    /* Top glow */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 500px;
+      background: radial-gradient(ellipse, #2C009730 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    header {
+      background: #0F0050;
+      border-bottom: 1px solid #1e0b6e;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+    header img {
+      height: 40px;
+      max-width: 320px;
+      object-fit: contain;
+    }
+    .container {
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+      position: relative;
+      z-index: 1;
+    }
+    .card {
+      background: #120548;
+      border: 1px solid #1e0b6e;
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #2FB4FF40, #E322FF40, transparent);
+    }
+    .card-hover:hover {
+      border-color: #2FB4FF60;
+      box-shadow: 0 0 30px #2FB4FF10, 0 8px 32px rgba(0,0,0,.3);
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #2FB4FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #2FB4FF;
+    }
+    h3 { color: #FFFFFF; }
+    p {
+      color: #a8b2d1;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+    .label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #a8b2d1;
+      margin-bottom: 5px;
+      margin-top: 16px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px 16px;
+      background: #0d0340;
+      border: 1.5px solid #2C0097;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      color: #FFFFFF;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    input::placeholder { color: #6b7999; }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #2FB4FF;
+      box-shadow: 0 0 0 3px #2FB4FF20;
+    }
+    select option { background: #120548; color: #FFFFFF; }
+    .input-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 500px) { .input-group { grid-template-columns: 1fr; } }
+
+    /* Primary gradient button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 24px;
+      background: linear-gradient(135deg, #2FB4FF, #E322FF);
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: opacity .15s, transform .1s;
+      text-decoration: none;
+    }
+    .btn:hover { opacity: .9; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+    /* Ghost/outline button */
+    .btn-ghost {
+      background: transparent;
+      border: 1.5px solid #2FB4FF;
+      color: #2FB4FF;
+    }
+    .btn-ghost:hover {
+      background: #2FB4FF10;
+      opacity: 1;
+    }
+
+    .step-label {
+      display: inline-block;
+      background: #2FB4FF15;
+      color: #2FB4FF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      border: 1px solid #2FB4FF30;
+    }
+    .divider {
+      border: none;
+      border-top: 1px solid #1e0b6e;
+      margin: 24px 0;
+    }
+
+    /* Result box */
+    .result-box {
+      background: #120548;
+      border: 1.5px solid #2FB4FF50;
+      border-radius: 16px;
+      padding: 28px;
+      margin-top: 24px;
+      display: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .result-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #2FB4FF, #E322FF);
+    }
+    .result-box.visible { display: block; }
+    .value-range {
+      font-size: 36px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #2FB4FF, #E322FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 8px 0 4px;
+    }
+    .value-sub { font-size: 13px; color: #6b7999; }
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #1e0b6e;
+      font-size: 14px;
+    }
+    .breakdown-row:last-child { border-bottom: none; }
+    .breakdown-label { color: #a8b2d1; }
+    .breakdown-value { font-weight: 600; color: #FFFFFF; }
+    .error-box {
+      background: #ff525215;
+      border: 1.5px solid #ff525250;
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: #ff5252;
+      font-size: 14px;
+      margin-top: 14px;
+      display: none;
+    }
+    .spinner {
+      display: none;
+      width: 22px;
+      height: 22px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Upload zone */
+    .upload-zone {
+      border: 2px dashed #1e0b6e;
+      border-radius: 12px;
+      padding: 40px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      margin-top: 8px;
+      background: #0d0340;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: #2FB4FF;
+      background: #2FB4FF08;
+    }
+    .upload-zone .icon { font-size: 42px; margin-bottom: 10px; }
+    .upload-zone .hint { font-size: 13px; color: #6b7999; margin-top: 6px; }
+    .upload-zone .selected { font-weight: 600; color: #2FB4FF; }
+    .preview-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      margin-top: 12px;
+      display: none;
+      border: 1px solid #1e0b6e;
+    }
+
+    /* Results table */
+    .table-result {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    .table-result th {
+      background: #2C0097;
+      color: white;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .table-result th:first-child { border-radius: 8px 0 0 0; }
+    .table-result th:last-child { border-radius: 0 8px 0 0; }
+    .table-result td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #1e0b6e;
+      color: #a8b2d1;
+    }
+    .table-result tr:last-child td { border-bottom: none; }
+
+    /* Badge */
+    .badge-ai {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #2FB4FF20, #E322FF20);
+      color: #2FB4FF;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-left: 8px;
+      vertical-align: middle;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      border: 1px solid #2FB4FF30;
+    }
+
+    /* Tool card icon */
+    .tool-icon {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 16px;
+    }
+
+    /* CTA section */
+    .cta-section {
+      background: linear-gradient(135deg, #2C009740 0%, #0F0050 50%, #E322FF15 100%);
+      border: 1px solid #E322FF30;
+      border-radius: 16px;
+      padding: 40px 32px;
+      text-align: center;
+      margin-top: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 50%, #2FB4FF08 0%, transparent 50%),
+                  radial-gradient(circle at 70% 50%, #E322FF08 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .cta-section h3 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #FFFFFF;
+    }
+    .cta-section p {
+      color: #a8b2d1;
+      margin-bottom: 20px;
+      font-size: 15px;
+    }
+    .cta-section .btn {
+      width: auto;
+      display: inline-flex;
+      padding: 14px 32px;
+      margin-top: 0;
+      font-size: 15px;
+    }
+
+    /* Bottom banner */
+    .bottom-banner {
+      background: linear-gradient(135deg, #0F0050 0%, #2C009780 100%);
+      border: 1px solid #1e0b6e;
+      border-radius: 16px;
+      padding: 48px 32px;
+      text-align: center;
+      margin-top: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .bottom-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 80%, #2FB4FF12 0%, transparent 40%),
+        radial-gradient(circle at 80% 20%, #E322FF12 0%, transparent 40%);
+      pointer-events: none;
+    }
+    .bottom-banner h3 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #FFFFFF, #2FB4FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .bottom-banner p {
+      color: #a8b2d1;
+      font-size: 15px;
+      max-width: 480px;
+      margin: 0 auto 24px;
+    }
+    .bottom-banner .btn { width: auto; display: inline-flex; margin-top: 0; }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #6b7999;
+      padding: 30px 20px;
+      position: relative;
+      z-index: 1;
+    }
+    footer a { color: #2FB4FF; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+<meta property="og:title" content="POS Report Digitizer — Re-Up Fuel">
+<meta property="og:description" content="Upload a photo of your monthly close report. AI extracts the data instantly. Free tool by Re-Up Fuel.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://reupfuel.com/ai/pos-report">
+</head>
+<body>
+  <header>
+    <img src="/images/re-up-logo-white.svg" alt="Re-Up" style="height:40px;max-width:320px;object-fit:contain">
+  </header>
+  <div class="container">
+    <a href="/ai" style="display:inline-flex;align-items:center;gap:6px;color:#6b7999;font-size:13px;text-decoration:none;margin-bottom:16px;transition:color .2s" onmouseover="this.style.color='#2FB4FF'" onmouseout="this.style.color='#6b7999'">&larr; Back to AI Tools</a>
+    <div class="card">
+      <span class="step-label">Step 1 of 2</span>
+      <h1>POS Report Digitizer</h1>
+      <p>Upload a photo of your monthly close report from any POS system (Ruby, Topaz, Verifone, etc.). Our AI will extract your fuel volumes, inside sales, and transaction data.</p>
+
+      <label class="label">Upload Your Monthly Close Report</label>
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <div class="icon" id="uploadIcon"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="4" width="28" height="40" rx="2" stroke="#2FB4FF" stroke-width="1.5" fill="none"/>
+    <line x1="16" y1="14" x2="32" y2="14" stroke="#E322FF" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="16" y1="20" x2="28" y2="20" stroke="#2FB4FF" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+    <line x1="16" y1="25" x2="30" y2="25" stroke="#2FB4FF" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+    <line x1="16" y1="30" x2="26" y2="30" stroke="#2FB4FF" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+    <line x1="16" y1="35" x2="32" y2="35" stroke="#E322FF" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="38" cy="8" r="6" fill="#E322FF" opacity="0.15"/>
+    <path d="M36 8L38 10L42 6" stroke="#E322FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg></div>
+        <div id="uploadText" style="color:#a8b2d1;margin-top:8px">Tap to select a photo from your gallery</div>
+        <div class="hint" id="uploadHint">JPG, PNG, or HEIC — up to 10MB</div>
+        <img id="previewImg" class="preview-img" alt="Preview">
+      </div>
+      <input type="file" id="fileInput" accept="image/*" style="display:none">
+    </div>
+
+    <div class="card" id="leadCard">
+      <span class="step-label">Step 2 of 2 — Get Your Report</span>
+      <h2>Where should we send it?</h2>
+      <p>Enter your info to get your formatted report. We'll also send you a PDF copy.</p>
+
+      <div class="input-group">
+        <div>
+          <label class="label">Your Name *</label>
+          <input type="text" id="name" placeholder="John Smith">
+        </div>
+        <div>
+          <label class="label">Phone *</label>
+          <input type="tel" id="phone" placeholder="(813) 555-1234">
+        </div>
+      </div>
+      <label class="label">Email</label>
+      <input type="email" id="email" placeholder="john@yourstore.com">
+      <label class="label">Store Address *</label>
+      <input type="text" id="address" placeholder="123 Main St, Tampa, FL 33601">
+
+      <button class="btn" id="submitBtn" onclick="submitReport()">
+        <span id="btnText">Get My Report</span>
+        <div class="spinner" id="spinner"></div>
+      </button>
+      <div class="error-box" id="errorBox"></div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <h2>Your Sales Report</h2>
+      <div id="resultContent"></div>
+      <hr class="divider">
+      <p style="font-size:13px;color:#6b7999">Want to know what your station is worth? <a href="/ai/valuation" style="color:#2FB4FF;font-weight:600">Try the Valuation Calculator <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg></a></p>
+    </div>
+
+    <div class="cta-section">
+      <h3>Ready to maximize your sale price?</h3>
+      <p>Get expert advice from a CRE broker who specializes in gas stations.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <a href="tel:+13217700222" class="btn" style="text-decoration:none;width:auto;flex:1;min-width:160px">Call Us</a>
+        <a href="sms:+13217700222" class="btn" style="text-decoration:none;width:auto;flex:1;min-width:160px;background:transparent;border:1.5px solid #2FB4FF;color:#2FB4FF">Text Us</a>
+      </div>
+      <a href="https://calendly.com/michael-staxre/30min" target="_blank" style="display:block;text-align:center;color:#6b7999;font-size:13px;margin-top:14px;text-decoration:none">or <span style="color:#2FB4FF;text-decoration:underline">book a time online</span></a>
+    </div>
+
+    <script>
+      let selectedFile = null;
+
+      document.getElementById('fileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        selectedFile = file;
+        document.getElementById('uploadText').textContent = file.name;
+        document.getElementById('uploadText').style.color = '#2FB4FF';
+        document.getElementById('uploadText').style.fontWeight = '600';
+        document.getElementById('uploadHint').textContent = (file.size / 1024).toFixed(0) + ' KB';
+        document.getElementById('uploadIcon').innerHTML = '<div style="font-size:42px">&#10003;</div>';
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = document.getElementById('previewImg');
+          img.src = ev.target.result;
+          img.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      });
+
+      const zone = document.getElementById('uploadZone');
+      zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file) {
+          document.getElementById('fileInput').files = e.dataTransfer.files;
+          document.getElementById('fileInput').dispatchEvent(new Event('change'));
+        }
+      });
+
+      async function submitReport() {
+        const name = document.getElementById('name').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const address = document.getElementById('address').value.trim();
+        const errorBox = document.getElementById('errorBox');
+        errorBox.style.display = 'none';
+
+        if (!selectedFile) { showError('Please select a photo first.'); return; }
+        if (!name) { showError('Please enter your name.'); return; }
+        if (!phone) { showError('Please enter your phone number.'); return; }
+        if (!address) { showError('Please enter your store address.'); return; }
+
+        setLoading(true);
+        try {
+          const fd = new FormData();
+          fd.append('image', selectedFile);
+          fd.append('name', name);
+          fd.append('phone', phone);
+          fd.append('email', email);
+          fd.append('address', address);
+
+          const resp = await fetch('/ai/api/reupfuel/pos-report', { method: 'POST', body: fd });
+          const json = await resp.json();
+          if (!resp.ok || !json.ok) throw new Error(json.detail || json.error || 'Processing failed');
+          showResult(json.data);
+        } catch (e) {
+          showError('Error: ' + e.message + '. Please try again or contact us.');
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      function setLoading(on) {
+        document.getElementById('submitBtn').disabled = on;
+        document.getElementById('btnText').style.display = on ? 'none' : 'inline';
+        document.getElementById('spinner').style.display = on ? 'block' : 'none';
+      }
+
+      function showError(msg) {
+        const b = document.getElementById('errorBox');
+        b.textContent = msg;
+        b.style.display = 'block';
+      }
+
+      function fmt(n) {
+        if (n == null) return '\u2014';
+        return Number(n).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+      }
+      function fmtD(n) {
+        if (n == null) return '\u2014';
+        return '$' + fmt(n);
+      }
+
+      function showResult(data) {
+        const box = document.getElementById('resultBox');
+        const content = document.getElementById('resultContent');
+
+        let html = '';
+
+        if (data.report_month) html += '<p style="color:#a8b2d1;margin-bottom:16px">Report period: <strong style="color:#FFFFFF">' + data.report_month + '</strong></p>';
+
+        if (data.fuel_grades && data.fuel_grades.length > 0) {
+          html += '<h3 style="font-size:15px;margin-bottom:8px">Fuel Sales</h3>';
+          html += '<table class="table-result"><thead><tr><th>Grade</th><th>Gallons</th><th>Sales</th></tr></thead><tbody>';
+          data.fuel_grades.forEach(g => {
+            html += '<tr><td>' + g.grade + '</td><td>' + fmt(g.gallons) + '</td><td>' + fmtD(g.sales_dollars) + '</td></tr>';
+          });
+          html += '</tbody></table>';
+          if (data.total_gallons) {
+            html += '<div class="breakdown-row" style="margin-top:4px"><span class="breakdown-label"><strong>Total Gallons</strong></span><span class="breakdown-value">' + fmt(data.total_gallons) + '</span></div>';
+          }
+        }
+
+        if (data.merchandise_categories && data.merchandise_categories.length > 0) {
+          html += '<h3 style="font-size:15px;margin:20px 0 8px">Inside Sales by Category</h3>';
+          html += '<table class="table-result"><thead><tr><th>Category</th><th>Sales</th></tr></thead><tbody>';
+          data.merchandise_categories.forEach(c => {
+            html += '<tr><td>' + c.category + '</td><td>' + fmtD(c.sales) + '</td></tr>';
+          });
+          html += '</tbody></table>';
+        }
+
+        html += '<hr class="divider">';
+        html += '<div class="breakdown-row"><span class="breakdown-label">Total Inside Sales</span><span class="breakdown-value">' + fmtD(data.total_merchandise_sales) + '</span></div>';
+        html += '<div class="breakdown-row"><span class="breakdown-label">Total Fuel Sales</span><span class="breakdown-value">' + fmtD(data.total_fuel_sales) + '</span></div>';
+        html += '<div class="breakdown-row"><span class="breakdown-label" style="font-weight:700;color:#FFFFFF">Total Store Revenue</span><span class="breakdown-value" style="color:#2FB4FF;font-size:16px">' + fmtD(data.total_store_sales) + '</span></div>';
+        if (data.transaction_count) html += '<div class="breakdown-row"><span class="breakdown-label">Transactions</span><span class="breakdown-value">' + fmt(data.transaction_count) + '</span></div>';
+        if (data.average_ticket) html += '<div class="breakdown-row"><span class="breakdown-label">Avg Ticket</span><span class="breakdown-value">' + fmtD(data.average_ticket) + '</span></div>';
+
+        content.innerHTML = html;
+        box.classList.add('visible');
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    </script>
+  </div>
+  <footer>
+    &copy; 2026 Re-Up Fuel &nbsp;&middot;&nbsp;
+    <a href="https://staxre.com">STAX Real Estate</a> &nbsp;&middot;&nbsp;
+    <a href="https://reupfuel.com">reupfuel.com</a>
+  </footer>
+</body>
+</html>
